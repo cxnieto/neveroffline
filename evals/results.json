@@ -1,0 +1,112 @@
+{
+ "example, without neveroffline": {
+  "writes": 500,
+  "once": 229,
+  "repeated": 0,
+  "lostSilently": 0,
+  "lostWithWarning": 271,
+  "savedButToldNot": 39,
+  "outOfOrder": 0,
+  "cuts": {
+   "before it arrives": 54,
+   "after it arrives": 39,
+   "half way through the answer": 28,
+   "no connection": 487
+  },
+  "events": {
+   "tab closed": 14,
+   "browser closed": 12,
+   "server killed": 13,
+   "connection lost": 25,
+   "worker stopped": 15
+  }
+ },
+ "example, browser side only": {
+  "writes": 500,
+  "once": 400,
+  "repeated": 100,
+  "lostSilently": 0,
+  "lostWithWarning": 0,
+  "savedButToldNot": 0,
+  "outOfOrder": 0,
+  "cuts": {
+   "before it arrives": 109,
+   "after it arrives": 82,
+   "half way through the answer": 58,
+   "no connection": 2488
+  },
+  "events": {
+   "tab closed": 17,
+   "browser closed": 9,
+   "server killed": 9,
+   "connection lost": 28,
+   "worker stopped": 18
+  }
+ },
+ "example, with the server part": {
+  "writes": 500,
+  "once": 500,
+  "repeated": 0,
+  "lostSilently": 0,
+  "lostWithWarning": 0,
+  "savedButToldNot": 0,
+  "outOfOrder": 0,
+  "cuts": {
+   "before it arrives": 87,
+   "after it arrives": 81,
+   "half way through the answer": 57,
+   "no connection": 1827
+  },
+  "events": {
+   "tab closed": 15,
+   "browser closed": 7,
+   "server killed": 14,
+   "connection lost": 28,
+   "worker stopped": 17
+  }
+ },
+ "PHP site, without neveroffline": {
+  "writes": 200,
+  "once": 80,
+  "repeated": 14,
+  "lostSilently": 0,
+  "lostWithWarning": 106,
+  "savedButToldNot": 8,
+  "outOfOrder": 0,
+  "cuts": {
+   "before it arrives": 39,
+   "after it arrives": 17,
+   "half way through the answer": 23,
+   "no connection": 439
+  },
+  "events": {
+   "tab closed": 10,
+   "browser closed": 4,
+   "server killed": 4,
+   "connection lost": 11,
+   "worker stopped": 5
+  }
+ },
+ "PHP site, browser side only": {
+  "writes": 200,
+  "once": 159,
+  "repeated": 38,
+  "lostSilently": 0,
+  "lostWithWarning": 3,
+  "savedButToldNot": 2,
+  "outOfOrder": 0,
+  "cuts": {
+   "before it arrives": 49,
+   "after it arrives": 42,
+   "half way through the answer": 15,
+   "no connection": 3348
+  },
+  "events": {
+   "tab closed": 6,
+   "browser closed": 4,
+   "server killed": 5,
+   "connection lost": 12,
+   "worker stopped": 4
+  }
+ }
+}
