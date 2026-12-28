@@ -53,6 +53,8 @@ In the row in bold, 225 requests were cut while they were being sent or answered
 
 - In the "before" rows the simulated person does not try again. A real one would, which saves more writes and creates more duplicates.
 - The PHP site is [my Mini Twitter](https://github.com/cxnieto/mini-twitter-php), with one line added to its header and SQLite in place of MySQL. In three cases its page did not open in time.
+- The breaks fall at different moments in every run. Repeated on 27 December 2026, the first row saved between 203 and 229 of 500 and the row in bold saved 499, 500 and 500.
+- That missing write was never made: the connection was cut half way through the page, which opened without its form although a kept copy existed. Now the kept copy is shown, and 47 more sessions of 100 writes arrived complete.
 - The breaks are far more frequent than in real life, on purpose.
 
 Repeat it with `node evals/run.js`, or try your own site by writing a scenario like [`example/scenario.js`](example/scenario.js):

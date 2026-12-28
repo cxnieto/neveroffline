@@ -88,6 +88,8 @@ const read = async (event) => {
   const { request } = event, pages = await caches.open(PAGES), known = await pages.match(request);
   try {
     const response = await fetch(request, known ? { signal: AbortSignal.timeout(PATIENCE) } : {});
+    // Half a page is worse than the kept copy, so wait for the end of it when there is a copy.
+    if (known) await response.clone().arrayBuffer();
     if (response.status === 200 && response.type === "basic") {
       const copy = response.clone();
       event.waitUntil(pages.put(request, copy).catch(() => {}));

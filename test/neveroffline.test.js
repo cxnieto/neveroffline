@@ -27,10 +27,10 @@ after(async () => {
   site.kill();
 });
 
-const open = async () => {
-  network.up = true;
+const open = async (through = network) => {
+  through.up = true;
   const page = await (await browser.newContext()).newPage();
-  await page.goto(`http://localhost:${network.port}/`);
+  await page.goto(`http://localhost:${through.port}/`);
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   await page.reload();
   return page;
@@ -76,6 +76,16 @@ test("with a connection the page gets the real answer", async () => {
   assert.equal(status, 201);
   const wrong = await page.evaluate(async () => (await fetch("/moves", { method: "POST", headers: { "content-type": "application/json" }, body: '{"item":""}' })).status);
   assert.equal(wrong, 422);
+});
+
+test("a page cut half way through is replaced by the kept copy", async (t) => {
+  const half = await badNetwork(() => PORT, () => 0.05);
+  t.after(half.close);
+  const page = await open(half);
+  half.faults = true;
+  await page.reload();
+  assert.ok(half.cuts["half way through the answer"]);
+  await page.fill("[name=item]", "bolts", { timeout: 3000 });
 });
 
 test("the same key changes the database once, and a crash leaves nothing behind", () => {
