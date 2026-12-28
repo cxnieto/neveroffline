@@ -6,6 +6,8 @@ Makes an existing website work without a connection, and proves that nothing peo
 
 People keep reading the pages they have opened and keep saving. What they write waits on their device and is sent, in order, when the connection returns.
 
+**[Break it in your browser](https://christian-nieto.vercel.app/neveroffline/index.html)**: cut the connection, or cut it just after a write arrives, and see what the server ends up with. The page runs the worker of this repository unchanged, against a server simulated in the browser ([`demo/`](demo)).
+
 ## Add it to a site
 
 ```powershell

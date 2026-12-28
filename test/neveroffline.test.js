@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, readdirSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -103,6 +104,22 @@ test("30 writes over a connection that keeps breaking arrive once and in order",
   const result = await trial(scenario({ port: 4331 }), { writes: 30, seed: 4 });
   assert.equal(result.once, 30, JSON.stringify(result));
   assert.equal(result.outOfOrder, 0);
+});
+
+test("a server that is down is asked again with patience", async () => {
+  let asked = 0;
+  const down = createServer(async (request, answer) => {
+    if (request.method === "POST") return asked++, answer.writeHead(503).end();
+    const page = await fetch(`http://127.0.0.1:${PORT}${request.url}`);
+    answer.writeHead(page.status, { "content-type": page.headers.get("content-type") }).end(Buffer.from(await page.arrayBuffer()));
+  }).listen(0);
+  await new Promise((done) => down.once("listening", done));
+  const page = await open({ port: down.address().port });
+  await add(page, "glue");
+  await page.waitForTimeout(6000);
+  await page.context().close();
+  down.close();
+  assert.ok(asked >= 2 && asked <= 12, `${asked} times in 6 seconds`);
 });
 
 test("add copies two files", () => {

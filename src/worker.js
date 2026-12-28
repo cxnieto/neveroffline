@@ -48,13 +48,13 @@ const listening = new Map();
 let wait = 1000, timer;
 
 /** Sends what is waiting, oldest first and one at a time. A write leaves the outbox only once the server has answered it. */
-const drain = () => navigator.locks.request("neveroffline", async () => {
+const drain = (synced) => navigator.locks.request("neveroffline", async () => {
   for (;;) {
     const [item] = await store(["outbox"], "readonly", (at) => at("outbox").getAll(null, 1));
     if (!item) return void (wait = 1000);
     const response = await send(item).catch(() => null);
     const page = listening.get(item.id);
-    if (!response || TRY_AGAIN.has(response.status) || (LOGGED_OUT.has(response.status) && !page)) return later();
+    if (!response || TRY_AGAIN.has(response.status) || (LOGGED_OUT.has(response.status) && !page)) return later(synced);
     await store(["outbox", "refused"], "readwrite", (at) => {
       if (response.status >= 400 && !page) at("refused").put({ ...item, status: response.status });
       return at("outbox").delete(item.id);
@@ -63,10 +63,12 @@ const drain = () => navigator.locks.request("neveroffline", async () => {
   }
 }).finally(report);
 
-const later = () => {
+/** The browser fires a sync at once when it thinks there is a connection. Asking for one from inside another would never stop, so that one fails and the browser spaces it out. */
+const later = (synced) => {
   clearTimeout(timer);
   timer = setTimeout(drain, wait);
   wait = Math.min(wait * 2, 30000);
+  if (synced) throw new Error("There are changes waiting");
   return self.registration.sync?.register("neveroffline").catch(() => {});
 };
 
@@ -104,7 +106,7 @@ const read = async (event) => {
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(clients.claim().then(drain)));
-self.addEventListener("sync", (event) => event.waitUntil(drain()));
+self.addEventListener("sync", (event) => event.waitUntil(drain(true)));
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (new URL(request.url).origin !== location.origin || /event-stream/.test(request.headers.get("accept"))) return;
